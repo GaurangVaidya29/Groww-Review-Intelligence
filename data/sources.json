@@ -1,0 +1,46 @@
+[
+  {
+    "id": "groww-stocks-pricing",
+    "url": "https://groww.in/pricing",
+    "publisher": "Groww",
+    "fee_tags": ["dp charges", "depository participant charges", "equity brokerage", "delivery sell", "demat debit"],
+    "checked_on": "2026-12-17",
+    "summary": {
+      "title": "Stock delivery fees and brokerage",
+      "text": "Groww lists equity brokerage separately from the depository participant (DP) fee. Its stock pricing table lists a DP fee on delivery sales and no DP fee on equity intraday trades. The delivery charge combines a depository amount (₹3.50, or ₹3.25 for women) with Groww's ₹16.50 component. Groww lists its component as zero on a debit below ₹100. GST applies to the DP charge."
+    }
+  },
+  {
+    "id": "groww-dp-fee-trigger",
+    "url": "https://groww.in/help/stocks/searchable/when-are-dp-charges-levied",
+    "publisher": "Groww",
+    "fee_tags": ["dp charges", "depository participant charges", "delivery sell", "demat debit"],
+    "checked_on": "2026-12-17",
+    "summary": {
+      "title": "When a demat sale triggers a DP fee",
+      "text": "When a sale removes a security from the demat account, Groww's help page calculates the DP fee for each sale transaction. A sale below ₹100 removes Groww's part of the fee. The depository part can still apply in that case. The page lists GST at 18% on the applicable fee components."
+    }
+  },
+  {
+    "id": "groww-fund-redemption-fees",
+    "url": "https://groww.in/help/mutual-funds/order/are-there-any-charges-for-withdrawing-redeeming",
+    "publisher": "Groww",
+    "fee_tags": ["exit load", "mutual fund redemption", "withdrawal fee"],
+    "checked_on": "2026-12-17",
+    "summary": {
+      "title": "Platform fees and fund exit loads",
+      "text": "Groww says that it charges no platform fee for redeeming a mutual fund through this workflow. The scheme can impose an exit load when a holding is redeemed during a specified period. The applicable period and amount should be checked against the specific fund's terms."
+    }
+  },
+  {
+    "id": "groww-fund-redemption-proceeds",
+    "url": "https://groww.in/help/mutual-funds/order/the-amount-i-received-is-lesser-than-what-i-expected--why--10",
+    "publisher": "Groww",
+    "fee_tags": ["exit load", "mutual fund redemption", "redemption proceeds", "nav timing"],
+    "checked_on": "2026-12-17",
+    "summary": {
+      "title": "Why mutual fund redemption proceeds may differ",
+      "text": "An exit load, when applicable, reduces the amount received from a redemption. A difference can also come from the fund's net asset value (NAV) at processing time being different from what the app displayed when the request was placed. A lower payout alone does not identify which of these explanations applies."
+    }
+  }
+]
