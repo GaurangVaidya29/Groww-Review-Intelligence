@@ -1,0 +1,13 @@
+review_id,date,rating,review_text,source
+TEST-01,2026-10-12,2,"I sold shares from my demat account and saw a DP charge. The order screen did not explain why I would pay it.",Synthetic test data
+TEST-02,2026-10-19,2,"I asked support where to find the charges breakdown and had to repeat my question twice.",Synthetic test data
+TEST-03,2026-10-26,3,"My portfolio loads slowly after I open the app in the morning.",Synthetic test data
+TEST-04,2026-11-02,2,"There was a separate DP fee when I sold a delivery stock. I thought the brokerage line covered the whole sale cost.",Synthetic test data
+TEST-05,2026-11-09,2,"I could not tell if my support chat was still open after leaving the app.",Synthetic test data
+TEST-06,2026-11-16,2,"I saw a depository participant charge after selling shares I already held. A short explanation in the transaction details would help.",Synthetic test data
+TEST-07,2026-11-23,3,"The price chart sometimes freezes when I switch between two stocks.",Synthetic test data
+TEST-08,2026-11-30,2,"Why does the sell order preview show one amount while the statement adds a DP charge later?",Synthetic test data
+TEST-09,2026-12-04,3,"I received a support reply the next day and could not find it in the chat history.",Synthetic test data
+TEST-10,2026-12-09,2,"I sold a stock from my holdings and found DP fees under a new line item. I want to know which action triggered that fee.",Synthetic test data
+TEST-11,2026-12-13,3,"Switching from the watchlist back to the portfolio takes several seconds on my phone.",Synthetic test data
+TEST-12,2026-12-17,2,"Please explain the DP deduction after a delivery sell. I did not understand it from the contract note.",Synthetic test data

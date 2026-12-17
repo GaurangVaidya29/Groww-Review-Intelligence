@@ -11,6 +11,7 @@ import { parseSources } from "../src/lib/ingestion/sources.ts";
 import { storeChunks } from "../src/lib/ingestion/store.ts";
 import { runApprovedTools } from "../src/lib/workflow/actions.ts";
 import { buildRun, configuredModel, countWords, type JsonModel } from "../src/lib/workflow/generate.ts";
+import { respond } from "../src/lib/workflow/http.ts";
 import { repository, type Sql, type Transaction } from "../src/lib/workflow/repository.ts";
 import { retrieveFee, selectReferences } from "../src/lib/workflow/retrieval.ts";
 import { readReviews } from "../src/lib/workflow/reviews.ts";
@@ -29,7 +30,7 @@ const csv = ["date,review_text", ...rows.map((text, i) => `2026-11-${15 + i},${t
 
 const issue: FeeIssue = { label: "DP charges", misunderstanding: "Users see a fee after stock sales and are unsure why.", evidence: [] };
 const analysis = {
-  assignments: ["Pricing", "Pricing", "Performance", "Support"].map((theme, i) => ({ reviewId: `R${i + 1}`, theme })),
+  assignments: ["Pricing", "Pricing", "Performance", "Support"].map((theme, i) => [`R${i + 1}`, theme]),
   quotes: rows.slice(0, 3).map((excerpt, i) => ({ reviewId: `R${i + 1}`, excerpt })),
   fee: { ...issue, evidence: rows.slice(0, 2).map((excerpt, i) => ({ reviewId: `R${i + 1}`, excerpt })) },
 };
@@ -44,10 +45,46 @@ test("the chat adapter uses only Groq even if an older generic endpoint is suppl
       const body = JSON.parse(String(options?.body));
       assert.equal(body.model, "openai/gpt-oss-20b");
       assert.deepEqual(body.response_format, { type: "json_object" });
+      assert.equal(body.max_completion_tokens, 620);
+      assert.equal(body.reasoning_effort, "low");
       return Response.json({ choices: [{ message: { content: '{"ok":true}' } }] });
     });
   assert.deepEqual(await model("Return a simple result.", { example: true }), { ok: true });
   assert.throws(() => configuredModel({}), /GROQ_API_KEY/);
+});
+
+test("a short Groq limit retries the same request with the same token budget", async () => {
+  const requests: string[] = [];
+  const model = configuredModel({ GROQ_API_KEY: "fixture-key", GROQ_MODEL: "qwen/qwen3.8-27b" }, async (_url, options) => {
+    requests.push(String(options?.body));
+    return requests.length === 1
+      ? Response.json({ error: { message: "Limit 1000, Used 850, Requested 280 for OTPM" } }, { status: 429, headers: { "Retry-After": "0" } })
+      : Response.json({ choices: [{ message: { content: '{"ok":true}' } }] });
+  });
+  assert.deepEqual(await model("Explain this fee.", { fee: "DP" }, 280), { ok: true });
+  assert.equal(requests.length, 2);
+  assert.equal(requests[0], requests[1]);
+  assert.equal(JSON.parse(requests[0]).max_completion_tokens, 280);
+});
+
+test("Groq cooldowns and requests larger than the provider limit are actionable HTTP errors", async () => {
+  const env = { GROQ_API_KEY: "fixture-key" };
+  const throttled = configuredModel(env, async () => Response.json(
+    { error: { message: "Limit 1000, Used 920, Requested 280 for OTPM" } }, { status: 429, headers: { "Retry-After": "45" } },
+  ));
+  const response = await respond(async () => { await throttled("Explain a fee.", {}); return new Response(); });
+  assert.equal(response.status, 429);
+  assert.equal(response.headers.get("Retry-After"), "45");
+  assert.match((await response.json()).error, /45 seconds/);
+
+  let attempts = 0;
+  const oversized = configuredModel(env, async () => {
+    attempts++;
+    return Response.json({ error: { message: "Limit 1,000, Used 0, Requested 2,200 for OTPM" } },
+      { status: 429, headers: { "Retry-After": "0" } });
+  });
+  await assert.rejects(oversized("Classify reviews.", {}), /fewer or shorter reviews/);
+  assert.equal(attempts, 1);
 });
 
 function modelFor(references: Reference[], change: { unsupported?: boolean; fabricated?: boolean; invalidCitation?: boolean } = {}): JsonModel {
@@ -56,7 +93,7 @@ function modelFor(references: Reference[], change: { unsupported?: boolean; fabr
       return change.fabricated ? { ...analysis, quotes: [{ reviewId: "R1", excerpt: "This quote was invented." }, ...analysis.quotes.slice(1)] } : analysis;
     }
     if (instruction.startsWith("Write a neutral")) return change.unsupported ? { status: "conflicting", bullets: [] } : {
-      status: "supported", bullets: references.map(({ id }, i) => ({ text: `Fixture explanation ${i + 1}.`, sourceIds: [change.invalidCitation && i === 1 ? "invented" : id] })),
+      status: "supported", bullets: references.map((_, i) => ({ text: `Fixture explanation ${i + 1}.`, sourceIds: [change.invalidCitation && i === 1 ? "invented" : `S${i + 1}`] })),
     };
     return pulse;
   };
@@ -117,6 +154,7 @@ test("review data becomes a retrieved preview and approved MCP artifacts, with i
     assert.deepEqual(payload.analysis.themes[0], { label: "Pricing", count: 2 });
     assert.ok(payload.preview && countWords(payload.preview.pulse) <= 250);
     assert.equal(payload.preview?.lastChecked, "2026-12-17");
+    assert.deepEqual(payload.preview?.explainer.flatMap(({ sourceIds }) => sourceIds), references.map(({ id }) => id));
 
     const owner = randomUUID();
     const stranger = randomUUID();

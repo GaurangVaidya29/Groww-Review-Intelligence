@@ -9,7 +9,11 @@ export async function respond(work: () => Promise<Response>): Promise<Response> 
   try {
     return await work();
   } catch (error) {
-    if (error instanceof WorkflowError) return reply({ error: error.message }, error.status);
+    if (error instanceof WorkflowError) {
+      const response = reply({ error: error.message }, error.status);
+      if (error.retryAfterSeconds !== undefined) response.headers.set("Retry-After", String(error.retryAfterSeconds));
+      return response;
+    }
     if (error instanceof Error && "code" in error && error.code === "42P01") {
       return reply({ error: "The database tables are missing. Run npm run db:migrate." }, 503);
     }

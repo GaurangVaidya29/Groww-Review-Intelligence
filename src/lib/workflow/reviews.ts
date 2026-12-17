@@ -66,7 +66,7 @@ export function readReviews(csv: string, now = new Date()) {
 
 const excerpt = z.object({ reviewId: z.string(), excerpt: z.string().min(5).max(220) });
 export const analysisSchema = z.object({
-  assignments: z.array(z.object({ reviewId: z.string(), theme: z.string().trim().min(1).max(60) })).min(3),
+  assignments: z.array(z.tuple([z.string(), z.string().trim().min(1).max(60)])).min(3),
   quotes: z.array(excerpt).length(3),
   fee: z.object({
     label: z.string().trim().min(3).max(80),
@@ -80,7 +80,7 @@ export function validateAnalysis(input: ReturnType<typeof readReviews>, model: z
   const assigned = new Set<string>();
   const counts = new Map<string, { label: string; count: number }>();
   const invalid = () => new WorkflowError(502, "The model returned unverifiable review evidence. Try analysis again.");
-  for (const { reviewId, theme } of model.assignments) {
+  for (const [reviewId, theme] of model.assignments) {
     if (!index.has(reviewId) || assigned.has(reviewId)) throw invalid();
     assigned.add(reviewId);
     const label = theme.replace(/\s+/gu, " ");

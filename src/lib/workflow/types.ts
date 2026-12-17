@@ -41,9 +41,11 @@ export type Run = RunPayload & { id: string; version: string; createdAt: string;
 
 export class WorkflowError extends Error {
   readonly status: number;
+  readonly retryAfterSeconds?: number;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, retryAfterSeconds?: number) {
     super(message);
     this.status = status;
+    this.retryAfterSeconds = retryAfterSeconds;
   }
 }
